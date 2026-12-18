@@ -1,0 +1,268 @@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Blaber's Crabbers | A Cloud9 fan game</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+        :root { color-scheme: dark; --cyan: #00AEEF; --line: rgba(0, 174, 239, .3); }
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; background: linear-gradient(to bottom, #FFFFFF 20%, #00AEEF 100%); color: #003347; font-family: 'DM Sans', sans-serif; }
+        button { font: inherit; }
+        .shell { max-width: 2976px; margin: auto; padding: 0 56px; }
+        header { min-height: 78px; border-bottom: 1px solid rgba(0, 51, 71, .3); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 56px; }
+        .brand { display: flex; gap: 12px; align-items: center; min-width: 0; color: #00AEEF; font-family: 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: .02em; font-size: clamp(24px, 4vw, 64px); line-height: 1; }
+        .brand-mark { width: 192px; height: 192px; margin-left: -24px; flex-shrink: 0; object-fit: contain; }
+        .header-right { display: flex; gap: 29px; align-items: center; color: #003347; font-size: 11px; letter-spacing: .14em; font-weight: 700; }
+        .header-right .live { color: #003347; } .live:before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #003347; margin-right: 8px; vertical-align: middle; }
+        main { padding-top: 40px; }
+        .eyebrow { color: #003347; font-size: 10px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
+        .intro { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 26px; }
+        h1 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(42px, 5vw, 68px); line-height: .96; letter-spacing: -.055em; margin: 13px 0 12px; color: #00AEEF; }
+        h1 span { color: #000000; }
+        .subtitle { color: #003347; font-size: 14px; margin: 0; }
+        .edition { color: #003347; text-align: right; font-size: 10px; line-height: 1.8; letter-spacing: .15em; font-weight: 700; }
+        .edition strong { color: #003347; }
+        .game-layout { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(0, 1362px) minmax(200px, 1fr); grid-template-areas: 'leaderboard game details'; gap: 18px; }
+        .game-card { grid-area: game; min-width: 0; }
+        .leaderboard-panel { grid-area: leaderboard; min-width: 0; }
+        .game-card, .panel { border: 1px solid var(--line); background: #101b20; color: #FFFFFF; }
+        .game-top { min-height: 55px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 20px; }
+        .game-label { font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+        .game-label span { color: #a9bdc2; font-weight: 400; margin-left: 9px; }
+        .status { color: #91a7ad; font-size: 10px; letter-spacing: .15em; font-weight: 700; }
+        .status:before { content: ''; display: inline-block; width: 7px; height: 7px; background: var(--cyan); border-radius: 50%; margin-right: 8px; }
+        .arena { position: relative; overflow: hidden; background: #001d29; aspect-ratio: 800 / 460; }
+        canvas { display: block; width: 100%; height: 100%; }
+        .overlay { position: absolute; inset: 0; display: flex; overflow-y: auto; text-align: center; background: rgba(5, 19, 23, .88); padding: 20px; }
+        .overlay[hidden] { display: none; }
+        .overlay-inner { max-width: 390px; margin: auto; } .overlay .eyebrow { color: var(--cyan); }
+        .overlay h2 { font: 700 clamp(30px, 4vw, 46px)/1 'Space Grotesk', sans-serif; letter-spacing: -.04em; margin: 12px 0; }
+        .overlay p { color: #c3d5d4; font-size: 13px; line-height: 1.6; margin: 0 auto 20px; }
+        .primary { border: 0; background: var(--cyan); color: #000000; padding: 13px 25px; font-weight: 700; font-size: 12px; cursor: pointer; letter-spacing: .03em; }
+        .primary:hover { background: #FFFFFF; } .primary:focus-visible, .direction:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+        .restart { border: 1px solid #49636b; background: transparent; color: #eef7f7; padding: 8px 12px; cursor: pointer; font-size: 11px; }
+        .restart:hover { border-color: var(--cyan); } .restart:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+        .game-bottom { min-height: 62px; display: flex; justify-content: space-between; align-items: center; gap: 15px; padding: 12px 20px; color: #849a9f; font-size: 11px; }
+        .game-bottom strong { color: #d3e2e1; } .key { display: inline-block; border: 1px solid #40535a; padding: 4px 6px; margin-right: 4px; color: #c9d8da; font-size: 9px; }
+        aside { grid-area: details; display: flex; flex-direction: column; min-width: 0; gap: 12px; }
+        .panel { padding: 21px; } .panel-heading { display: flex; justify-content: space-between; color: #8da3aa; font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+        .panel-heading span:last-child { color: #a9bdc2; }
+        .timer { font: 700 45px/1 'Space Grotesk', sans-serif; letter-spacing: -.06em; margin: 16px 0 6px; }
+        .panel-note { color: #a9bdc2; font-size: 11px; line-height: 1.6; }
+        .divider { height: 1px; background: #293d43; margin: 18px 0; }
+        .objective { display: flex; gap: 12px; align-items: center; }
+        .objective-icon { width: 40px; height: 40px; background: rgba(0, 174, 239, .15); border: 1px solid var(--cyan); display: grid; place-items: center; color: #FFFFFF; font-size: 21px; }
+        .objective strong { display: block; font-size: 12px; margin-bottom: 4px; } .objective small { display: block; color: #82979d; font-size: 10px; }
+        .progress { height: 4px; background: #2a3e42; margin-top: 17px; } .progress div { height: 100%; width: 0; background: var(--cyan); transition: width .15s; }
+        .guide { flex: 1; } .guide h3 { font: 700 17px 'Space Grotesk', sans-serif; margin: 17px 0; }
+        .step { display: flex; gap: 12px; margin: 17px 0; } .step-num { color: var(--cyan); font: 700 10px 'Space Grotesk', sans-serif; padding-top: 2px; }
+        .step strong { display: block; font-size: 11px; margin-bottom: 5px; } .step p { color: #82979d; font-size: 11px; line-height: 1.5; margin: 0; }
+        .tip { border-top: 1px solid #293d43; padding-top: 15px; color: #a6babb; font-size: 10px; line-height: 1.6; } .tip strong { color: var(--cyan); }
+        .leaderboard-list { padding-left: 24px; line-height: 1.8; overflow-wrap: anywhere; }
+        .leaderboard-link { color: #8edfff; }
+        .score-form { margin: 16px 0 10px; } .score-form[hidden] { display: none; }
+        .score-form label { display: block; margin-bottom: 6px; font-size: 12px; }
+        .score-form input { width: 100%; padding: 8px; margin-bottom: 8px; background: #fff; color: #003347; border: 1px solid #a9bdc2; }
+        .touch-controls { display: none; justify-content: center; gap: 8px; padding: 12px; background: #101b20; touch-action: none; }
+        .direction { width: 46px; height: 40px; border: 1px solid #405960; background: #1b3036; color: white; font-size: 18px; touch-action: none; }
+        footer { display: flex; justify-content: space-between; gap: 20px; padding: 27px 20px 35px; background: #003347; color: #FFFFFF; font-size: 10px; line-height: 1.5; }
+        footer strong { color: #FFFFFF; letter-spacing: .08em; }
+        footer a { color: #FFFFFF; }
+        @@media (max-width: 1100px) { .game-layout { grid-template-columns: minmax(0, 1362px); grid-template-areas: 'game' 'details' 'leaderboard'; justify-content: center; } aside { display: grid; grid-template-columns: 1fr 1fr; } }
+        @@media (max-width: 900px) { .shell { padding: 0 24px; } header { padding: 8px 24px; } .touch-controls { display: flex; } }
+        @@media (max-width: 560px) { .shell { padding: 0 16px; } header { padding: 8px 16px; } .brand-mark { width: 112px; height: 112px; margin-left: -12px; } .header-right span:first-child, .edition, .game-label span { display: none; } main { padding-top: 30px; } .intro { margin-bottom: 20px; } .subtitle { line-height: 1.5; } aside { grid-template-columns: 1fr; } .game-bottom { flex-wrap: wrap; } footer { flex-direction: column; } .overlay h2 { font-size: 26px; } .overlay p { margin-bottom: 10px; line-height: 1.35; } .overlay { padding: 10px; } }
+        @@media (pointer: coarse) { .touch-controls { display: flex; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="brand"><img class="brand-mark" src="@Url.Content("~/Content/cloud9-logo.png")" alt="" /> BLABER'S CRABBERS</div>
+        <div class="header-right"><span>A LEAGUE OF LEGENDS FAN GAME</span></div>
+    </header>
+<div class="shell">
+    <main>
+        <div class="intro">
+            <div><div class="eyebrow">A little game for the big plays</div><h1>THE RIVER <span>IS YOURS.</span></h1><p class="subtitle">One jungler. One crab. A whole lot of river to cover.</p></div>
+            <div class="edition">SUMMONER'S RIFT<br /><strong>THE CRAB EDITION &nbsp; &#10022;</strong></div>
+        </div>
+        <div class="game-layout">
+            <section class="game-card" aria-label="Blaber's Crabbers game">
+                <div class="game-top"><div class="game-label">THE RIVER <span>/</span> <span>SUMMONER'S RIFT</span></div><div class="status" id="status" aria-live="polite">AWAITING SPAWN</div><button class="restart" id="restart" type="button">Restart</button></div>
+                <div class="arena">
+                    <canvas id="game" width="800" height="460" aria-label="Game arena: guide Blaber to the moving Crab before Inspired steals it"></canvas>
+                    <div class="overlay" id="overlay"><div class="overlay-inner"><div class="eyebrow" id="overlay-kicker">THE HUNT IS ON</div><h2 id="overlay-title">Ready to crab?</h2><p id="overlay-copy">Catch 20 Crabs before time runs out. Inspired will try to steal them first!</p><form class="score-form" id="score-form" hidden><label for="player-name">Enter your name for the local leaderboard</label><input id="player-name" maxlength="24" required placeholder="Your name" autocomplete="nickname" /><button class="primary" type="submit">SAVE SCORE</button></form><button class="primary" id="start" type="button">LET'S PLAY</button></div></div>
+                </div>
+                <div class="touch-controls" aria-label="Movement controls"><button class="direction" data-key="ArrowLeft" aria-label="Move left">&#8592;</button><button class="direction" data-key="ArrowUp" aria-label="Move up">&#8593;</button><button class="direction" data-key="ArrowDown" aria-label="Move down">&#8595;</button><button class="direction" data-key="ArrowRight" aria-label="Move right">&#8594;</button></div>
+                <div class="game-bottom"><div><strong>Move Blaber:</strong> <span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> or <span class="key">Arrow keys</span></div><div>GET CLOSE TO CAPTURE &nbsp; &#10022;</div></div>
+            </section>
+            <section class="panel leaderboard-panel"><div class="panel-heading"><span>LOCAL LEADERBOARD</span><span>TOP 10</span></div><p class="panel-note">Fastest completed runs on this browser.</p><ol class="leaderboard-list" id="leaderboard"></ol><p class="panel-note" id="leaderboard-status" aria-live="polite"></p><a class="leaderboard-link" href="@Url.Action("Leaderboard", "Home")">View full leaderboard</a></section>
+            <aside>
+                <section class="panel"><div class="panel-heading"><span>THE CLOCK</span><span>&#9687;</span></div><div class="timer" id="timer">02:30</div><div class="panel-note">Plenty of time to make a play.</div><div class="divider"></div><div class="objective"><div class="objective-icon">&#10035;</div><div><strong>Secure the Crab</strong><small id="objective-text">0 / 20 captures</small><small id="steal-text" aria-live="polite">Inspired steals: 0</small></div></div><div class="progress"><div id="progress"></div></div></section>
+                <section class="panel guide"><div class="panel-heading"><span>YOUR GAME PLAN</span><span>&#10022;</span></div><h3>For the love of crab.</h3><div class="step"><span class="step-num">01</span><div><strong>Enter the river</strong><p>Use WASD or the arrow keys to move Blaber around the map.</p></div></div><div class="step"><span class="step-num">02</span><div><strong>Chase the Crab</strong><p>Beat Inspired to the Crab or he will steal it and it will respawn.</p></div></div><div class="step"><span class="step-num">03</span><div><strong>Secure the objective</strong><p>Catch it 20 times before the clock hits zero to claim the river.</p></div></div></section>
+            </aside>
+        </div>
+    </main>
+    <footer><strong>BLABER'S CRABBERS &nbsp; / &nbsp; A FAN-MADE MINI GAME</strong><span>Image: Cloud9 (logo). River illustration is original fan art. Sound: <a href="https://pixabay.com/sound-effects/film-special-effects-retro-coin-3-236679/">Retro coin 3 by Driken5482</a>. Not affiliated with Riot Games or Cloud9.</span></footer>
+</div>
+<script src="@Url.Content("~/Scripts/leaderboard.js")"></script>
+<script>
+(function () {
+    'use strict';
+    var canvas = document.getElementById('game'), ctx = canvas.getContext('2d');
+    var overlay = document.getElementById('overlay'), start = document.getElementById('start'), restart = document.getElementById('restart');
+    var timer = document.getElementById('timer'), status = document.getElementById('status');
+    var objective = document.getElementById('objective-text'), progress = document.getElementById('progress');
+    var keys = {}, player, inspired, crab, captures = 0, steals = 0, running = false, endTime = 0, last = 0, elapsed = 0, animation;
+    var duration = 150, target = 20, width = canvas.width, height = canvas.height, lastHudSecond = -1, lastHudCaptures = -1;
+    var scoreForm = document.getElementById('score-form'), playerName = document.getElementById('player-name');
+    var leaderboard = document.getElementById('leaderboard'), leaderboardStatus = document.getElementById('leaderboard-status'), winningTime = null;
+    var riverImage = new Image();
+    var captureSound = new Audio('@Url.Content("~/Content/retro-coin-3.mp3")');
+    captureSound.preload = 'auto';
+    captureSound.volume = 0.6;
+    function playCaptureSound() {
+        try {
+            captureSound.currentTime = 0;
+            var playback = captureSound.play();
+            if (playback && playback.catch) playback.catch(function () {});
+        } catch (error) { }
+    }
+    function resizeCanvas() {
+        var pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+        var pixelWidth = Math.max(1, Math.round(canvas.clientWidth * pixelRatio));
+        var pixelHeight = Math.max(1, Math.round(canvas.clientHeight * pixelRatio));
+        if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+            canvas.width = pixelWidth; canvas.height = pixelHeight;
+            ctx.setTransform(pixelWidth / width, 0, 0, pixelHeight / height, 0, 0);
+            ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+        }
+        if (!running && player) draw();
+    }
+    riverImage.onload = function () { if (!running) draw(); };
+    riverImage.src = '@Url.Content("~/Content/river-arena.svg")';
+    function spawnCrab() {
+        var x, y, attempts = 0;
+        do {
+            x = 40 + Math.random() * (width - 80);
+            y = 40 + Math.random() * (height - 80);
+            attempts++;
+        } while (attempts < 32 && (Math.hypot(x - player.x, y - player.y) < 100 || Math.hypot(x - inspired.x, y - inspired.y) < 100));
+        if (Math.hypot(x - player.x, y - player.y) < 100 || Math.hypot(x - inspired.x, y - inspired.y) < 100) {
+            var corners = [{ x: 40, y: 40 }, { x: width - 40, y: 40 }, { x: 40, y: height - 40 }, { x: width - 40, y: height - 40 }];
+            corners.sort(function (a, b) {
+                return Math.min(Math.hypot(b.x - player.x, b.y - player.y), Math.hypot(b.x - inspired.x, b.y - inspired.y)) - Math.min(Math.hypot(a.x - player.x, a.y - player.y), Math.hypot(a.x - inspired.x, a.y - inspired.y));
+            });
+            x = corners[0].x; y = corners[0].y;
+        }
+        crab = { x: x, y: y, angle: Math.random() * Math.PI * 2, change: 0 };
+    }
+    function reset() {
+        player = { x: 170, y: 330 }; inspired = { x: 630, y: 330 };
+        spawnCrab();
+        captures = 0; steals = 0; document.getElementById('steal-text').textContent = 'Inspired steals: 0'; elapsed = 0; keys = {}; winningTime = null; scoreForm.hidden = true; lastHudSecond = -1; lastHudCaptures = -1; updateHud(duration);
+    }
+    function updateHud(seconds) {
+        var left = Math.max(0, Math.ceil(seconds));
+        if (left !== lastHudSecond) { timer.textContent = ('0' + Math.floor(left / 60)).slice(-2) + ':' + ('0' + (left % 60)).slice(-2); lastHudSecond = left; }
+        if (captures !== lastHudCaptures) { objective.textContent = captures + ' / ' + target + ' captures'; progress.style.width = (captures / target * 100) + '%'; lastHudCaptures = captures; }
+    }
+    function endGame(won) {
+        running = false; keys = {}; cancelAnimationFrame(animation);
+        status.textContent = won ? 'OBJECTIVE SECURED' : 'TIME IS UP';
+        document.getElementById('overlay-kicker').textContent = won ? 'MISSION COMPLETE' : 'THE RIVER WAITS';
+        document.getElementById('overlay-title').textContent = won ? 'Crab secured.' : 'The Crab got away.';
+        document.getElementById('overlay-copy').textContent = won ? target + ' catches in ' + (winningTime / 1000).toFixed(3) + ' seconds! Save your time or play again.' : 'You caught the Crab ' + captures + ' of ' + target + ' times. Run it back and claim the river.';
+        scoreForm.hidden = !won;
+        start.textContent = 'PLAY AGAIN'; overlay.hidden = false; (won ? playerName : start).focus();
+    }
+    function draw() {
+        ctx.clearRect(0, 0, width, height);
+        if (!(riverImage.complete && riverImage.naturalWidth)) {
+            ctx.fillStyle = '#002d3e'; ctx.fillRect(0, 0, width, height);
+            ctx.fillStyle = '#001c28'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(375, 0); ctx.bezierCurveTo(320, 95, 235, 185, 0, 248); ctx.closePath(); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(800, 230); ctx.lineTo(800, 460); ctx.lineTo(425, 460); ctx.bezierCurveTo(485, 355, 615, 275, 800, 230); ctx.fill();
+            ctx.fillStyle = '#005475'; ctx.beginPath(); ctx.moveTo(0, 190); ctx.bezierCurveTo(210, 150, 280, 100, 345, 0); ctx.lineTo(670, 0); ctx.bezierCurveTo(610, 135, 480, 250, 800, 230); ctx.lineTo(800, 305); ctx.bezierCurveTo(575, 310, 505, 365, 445, 460); ctx.lineTo(125, 460); ctx.bezierCurveTo(200, 340, 125, 300, 0, 300); ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = 'rgba(255, 255, 255, .13)'; ctx.lineWidth = 2;
+            for (var i = 0; i < 13; i++) { var x = (i * 83 + elapsed * 8) % 850 - 30, y = 55 + (i * 67 % 360); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 24, y - 5); ctx.stroke(); }
+            for (var j = 0; j < 20; j++) { var bx = (j * 97 + 24) % 800, by = j % 2 ? 18 + (j * 29 % 85) : 360 + (j * 17 % 90); ctx.fillStyle = j % 3 ? '#003f58' : '#005171'; ctx.beginPath(); ctx.arc(bx, by, 13 + j % 9, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#002d3e'; ctx.beginPath(); ctx.arc(bx + 12, by + 5, 10, 0, Math.PI * 2); ctx.fill(); }
+        } else {
+            var sourceHeight = riverImage.naturalWidth * height / width;
+            ctx.drawImage(riverImage, 0, (riverImage.naturalHeight - sourceHeight) / 2, riverImage.naturalWidth, sourceHeight, 0, 0, width, height);
+        }
+        ctx.strokeStyle = 'rgba(255, 255, 255, .65)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(crab.x, crab.y, 31 + Math.sin(elapsed * 4) * 2, 0, Math.PI * 2); ctx.stroke();
+        ctx.save(); ctx.translate(crab.x, crab.y); ctx.rotate(Math.sin(elapsed * 5) * .1);
+        ctx.strokeStyle = '#40ed6e'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.ellipse(0, 2, 15, 11, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-10, -7); ctx.lineTo(-12, -14); ctx.moveTo(10, -7); ctx.lineTo(12, -14);
+        ctx.moveTo(-15, -3); ctx.lineTo(-21, -8); ctx.lineTo(-24, -15); ctx.moveTo(15, -3); ctx.lineTo(21, -8); ctx.lineTo(24, -15);
+        for (var leg = 0; leg < 3; leg++) { ctx.moveTo(-14, leg * 5 + 2); ctx.lineTo(-23, leg * 5 + 6); ctx.moveTo(14, leg * 5 + 2); ctx.lineTo(23, leg * 5 + 6); }
+        ctx.stroke(); ctx.beginPath(); ctx.arc(-12, -15, 2, 0, Math.PI * 2); ctx.arc(12, -15, 2, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+        ctx.fillStyle = 'rgba(0, 0, 0, .22)'; ctx.beginPath(); ctx.ellipse(player.x, player.y + 17, 22, 8, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#00AEEF'; ctx.beginPath(); ctx.arc(player.x, player.y, 19, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(player.x, player.y, 19, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#e0b15a'; ctx.beginPath(); ctx.arc(inspired.x, inspired.y, 19, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(inspired.x, inspired.y, 19, 0, Math.PI * 2); ctx.stroke();
+        ctx.textAlign = 'center'; ctx.font = 'bold 10px Arial'; ctx.fillStyle = '#FFFFFF'; ctx.fillText('BLABER', player.x, player.y - 28); ctx.fillText('INSPIRED', inspired.x, inspired.y - 28); ctx.fillText('CRAB', crab.x, crab.y - 39);
+    }
+    function tick(now) {
+        if (!running) return;
+        var remaining = (endTime - now) / 1000;
+        if (remaining <= 0) { updateHud(0); endGame(false); return; }
+        var dt = Math.min((now - last) / 1000, .05); last = now; elapsed += dt;
+        var dx = (keys.ArrowRight || keys.d ? 1 : 0) - (keys.ArrowLeft || keys.a ? 1 : 0);
+        var dy = (keys.ArrowDown || keys.s ? 1 : 0) - (keys.ArrowUp || keys.w ? 1 : 0);
+        var length = Math.sqrt(dx * dx + dy * dy) || 1;
+        player.x = Math.max(20, Math.min(width - 20, player.x + dx / length * 150 * dt));
+        player.y = Math.max(20, Math.min(height - 20, player.y + dy / length * 150 * dt));
+        crab.change -= dt;
+        if (crab.change <= 0) { crab.angle += (Math.random() - .5) * 1.8; crab.change = .7 + Math.random(); }
+        crab.x += Math.cos(crab.angle) * 78 * dt; crab.y += Math.sin(crab.angle) * 78 * dt;
+        if (crab.x < 35 || crab.x > width - 35) { crab.angle = Math.PI - crab.angle; crab.x = Math.max(35, Math.min(width - 35, crab.x)); }
+        if (crab.y < 35 || crab.y > height - 35) { crab.angle = -crab.angle; crab.y = Math.max(35, Math.min(height - 35, crab.y)); }
+        var cpuDx = crab.x - inspired.x, cpuDy = crab.y - inspired.y, cpuDistance = Math.hypot(cpuDx, cpuDy);
+        if (cpuDistance > 0) { var cpuStep = Math.min(cpuDistance, 120 * dt); inspired.x += cpuDx / cpuDistance * cpuStep; inspired.y += cpuDy / cpuDistance * cpuStep; }
+        var playerDistance = Math.hypot(player.x - crab.x, player.y - crab.y);
+        cpuDistance = Math.hypot(inspired.x - crab.x, inspired.y - crab.y);
+        if (playerDistance < 35 && playerDistance <= cpuDistance) {
+            captures++;
+            playCaptureSound();
+            if (captures === target) { winningTime = Math.max(1, Math.round(duration * 1000 - (endTime - now))); updateHud(remaining); draw(); endGame(true); return; }
+            spawnCrab();
+        } else if (cpuDistance < 35) {
+            steals++; document.getElementById('steal-text').textContent = 'Inspired steals: ' + steals;
+            spawnCrab();
+        }
+        updateHud(remaining); draw(); animation = requestAnimationFrame(tick);
+    }
+    function startGame() { cancelAnimationFrame(animation); reset(); overlay.hidden = true; status.textContent = 'THE HUNT IS ON'; running = true; last = performance.now(); endTime = last + duration * 1000; draw(); animation = requestAnimationFrame(tick); }
+    start.addEventListener('click', startGame);
+    restart.addEventListener('click', startGame);
+    scoreForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        if (winningTime === null || !playerName.value.trim()) { playerName.focus(); return; }
+        if (window.CrabbersLeaderboard.add(playerName.value, winningTime)) { winningTime = null; scoreForm.hidden = true; document.getElementById('overlay-copy').textContent = 'Score submitted to the local leaderboard.'; start.focus(); }
+        window.CrabbersLeaderboard.render(leaderboard, leaderboardStatus);
+    });
+    window.addEventListener('storage', function () { window.CrabbersLeaderboard.render(leaderboard, leaderboardStatus); });
+    window.addEventListener('keydown', function (event) { var key = event.key.length === 1 ? event.key.toLowerCase() : event.key; if (running && ['w', 'a', 's', 'd', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].indexOf(key) !== -1) { event.preventDefault(); keys[key] = true; } });
+    window.addEventListener('keyup', function (event) { var key = event.key.length === 1 ? event.key.toLowerCase() : event.key; keys[key] = false; });
+    window.addEventListener('blur', function () { keys = {}; });
+    window.addEventListener('resize', resizeCanvas);
+    document.querySelectorAll('.direction').forEach(function (button) {
+        function release(event) { event.preventDefault(); keys[button.dataset.key] = false; }
+        button.addEventListener('pointerdown', function (event) { event.preventDefault(); if (running) { keys[button.dataset.key] = true; button.setPointerCapture(event.pointerId); } });
+        button.addEventListener('pointerup', release); button.addEventListener('pointercancel', release); button.addEventListener('lostpointercapture', release);
+    });
+    window.CrabbersLeaderboard.render(leaderboard, leaderboardStatus);
+    reset(); resizeCanvas(); draw();
+}());
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Leaderboard tests</title>
+<pre id="result">Running</pre>
+<ol id="scores"></ol><p id="status"></p>
+<script>
+    var data = null, failRead = false, failWrite = false, failRemove = false;
+    var fakeWindow = { localStorage: {
+        getItem: function () { if (failRead) throw new Error('blocked'); return data; },
+        setItem: function (key, value) { if (failWrite) throw new Error('blocked'); data = value; },
+        removeItem: function () { if (failRemove) throw new Error('blocked'); data = null; }
+    } };
+</script>
+<script>
+    (function () {
+        var result = document.getElementById('result');
+        try {
+            // Load the module against isolated storage instead of the browser's real scores.
+            var request = new XMLHttpRequest();
+            request.open('GET', '../Scripts/leaderboard.js', false);
+            request.send();
+            new Function('window', request.responseText)(fakeWindow);
+            var api = fakeWindow.CrabbersLeaderboard;
+            var scores = document.getElementById('scores'), status = document.getElementById('status');
+            function check(value, message) { if (!value) throw new Error(message); }
+            check(!api.add(' ', 1) && !api.add('x', -1) && !api.add('x', NaN) && !api.add('x', '1'), 'validation');
+            for (var i = 12; i >= 1; i--) check(api.add('player ' + i, i * 1000), 'add');
+            check(JSON.parse(data).length === 10 && JSON.parse(data)[0].milliseconds === 1000, 'top ten');
+            api.add('<img src=x onerror=alert(1)>', 0);
+            api.render(scores, status);
+            check(scores.children.length === 10 && !scores.querySelector('img') && scores.firstChild.textContent.indexOf('<img') === 0, 'safe rendering');
+            data = '{broken';
+            api.render(scores, status);
+            check(scores.children.length === 0 && status.textContent.indexOf('invalid') !== -1, 'corrupt storage');
+            check(api.add('recovered', 123), 'recover');
+            check(JSON.parse(data)[0].name === 'recovered', 'recovery saved');
+            check(api.reset() && data === null, 'reset removes saved scores');
+            api.render(scores, status);
+            check(scores.children.length === 0 && status.textContent.indexOf('No scores') !== -1, 'reset renders empty leaderboard');
+            check(api.add('recovered', 123), 'add after reset');
+            failWrite = true;
+            api.add('temporary', 1);
+            api.render(scores, status);
+            check(scores.children.length === 2 && status.textContent.indexOf('unavailable') !== -1, 'write fallback');
+            var otherWindow = { localStorage: { getItem: function () { throw new Error('blocked'); } } };
+            new Function('window', request.responseText)(otherWindow);
+            otherWindow.CrabbersLeaderboard.add('offline', 5);
+            otherWindow.CrabbersLeaderboard.render(scores, status);
+            check(scores.children.length === 1 && status.textContent.indexOf('unavailable') !== -1, 'read fallback');
+            check(!otherWindow.CrabbersLeaderboard.reset(), 'unavailable reset reports failure');
+            otherWindow.CrabbersLeaderboard.render(scores, status);
+            check(scores.children.length === 0, 'unavailable reset clears temporary scores');
+            var removeWindow = { localStorage: fakeWindow.localStorage };
+            new Function('window', request.responseText)(removeWindow);
+            failRemove = true;
+            check(!removeWindow.CrabbersLeaderboard.reset() && data !== null, 'failed removal reports failure');
+            result.textContent = 'PASS';
+        } catch (e) {
+            result.textContent = 'FAIL: ' + e.message;
+        }
+    }());
+</script>

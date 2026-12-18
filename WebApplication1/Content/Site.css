@@ -1,0 +1,27 @@
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #FFFFFF 20%, #00AEEF 100%);
+    color: #003347;
+    font-family: sans-serif;
+}
+
+.site-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 20px;
+    background: #000;
+}
+
+.site-nav a {
+    color: #00aeef;
+}
+
+.body-content {
+    padding: 20px;
+}
+
+.body-content a {
+    color: #003347;
+}
